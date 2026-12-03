@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<title>Entreno Robot TM</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#0f172a; --panel:#1e293b; --panel2:#273449; --txt:#e2e8f0; --muted:#94a3b8;
+  --ok:#22c55e; --out:#ef4444; --net:#f59e0b; --fail:#64748b; --acc:#38bdf8;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;}
+body{padding-bottom:72px}
+header{padding:12px 16px;background:var(--panel);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+header h1{font-size:18px;margin:0}
+header small{color:var(--muted)}
+main{padding:12px;max-width:720px;margin:0 auto}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--panel);border-top:1px solid #334155;z-index:5}
+nav button{flex:1;background:none;border:0;color:var(--muted);padding:12px 4px;font-size:14px}
+nav button.on{color:var(--acc);font-weight:700}
+.card{background:var(--panel);border-radius:12px;padding:12px;margin-bottom:12px}
+.card h2{font-size:16px;margin:0 0 8px}
+.card h3{font-size:14px;margin:10px 0 6px;color:var(--muted)}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--panel2);color:var(--txt);border:1px solid #334155;border-radius:10px;padding:10px 14px}
+.btn.pri{background:var(--acc);color:#04263a;border:0;font-weight:700}
+.btn.dan{background:#7f1d1d;border:0}
+.btn.big{width:100%;padding:16px;font-size:18px}
+.btn.sm{padding:6px 10px;font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grow{flex:1}
+select,input,textarea{font:inherit;background:var(--bg);color:var(--txt);border:1px solid #334155;border-radius:8px;padding:9px;width:100%}
+label{display:block;font-size:13px;color:var(--muted);margin:8px 0 4px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.chip{background:var(--panel2);border-radius:999px;padding:3px 10px;font-size:12px;color:var(--muted)}
+ol.bolas{margin:6px 0;padding-left:22px}
+ol.bolas li{margin:2px 0}
+ol.bolas li.next{color:var(--acc);font-weight:700}
+.mic{width:100%;padding:18px;border-radius:14px;border:0;font-size:18px;font-weight:700;background:#334155;color:var(--txt)}
+.mic.on{background:#16a34a;color:#fff;animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.5)}50%{box-shadow:0 0 0 10px rgba(34,197,94,0)}}
+.estado{font-size:20px;font-weight:700;text-align:center;padding:10px 0}
+.estado small{display:block;font-size:14px;color:var(--muted);font-weight:400;margin-top:4px}
+.cont{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+.cont div{background:var(--panel2);border-radius:10px;padding:8px 2px}
+.cont b{display:block;font-size:26px}
+.cont span{font-size:12px;color:var(--muted)}
+.c-ok b{color:var(--ok)} .c-out b{color:var(--out)} .c-net b{color:var(--net)} .c-fail b{color:var(--fail)}
+.kpis{display:flex;justify-content:space-around;margin-top:8px;text-align:center}
+.kpis b{font-size:20px;display:block}
+.kpis span{font-size:12px;color:var(--muted)}
+.oido{font-size:13px;color:var(--muted);margin-top:8px;min-height:18px;word-break:break-word}
+.manual{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.manual button{padding:14px 4px;border-radius:10px;border:0;font-weight:700;color:#fff}
+.m-ini{background:#0369a1}.m-fin{background:#475569}.m-ok{background:#15803d}.m-out{background:#b91c1c}.m-net{background:#b45309}.m-fail{background:#475569}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:5px 4px;border-bottom:1px solid #334155;text-align:left}
+th{color:var(--muted);font-weight:600}
+td.n,th.n{text-align:right}
+.seg{border-left:4px solid var(--acc);padding-left:10px;margin:10px 0}
+.muted{color:var(--muted);font-size:13px}
+.bar{height:8px;background:#334155;border-radius:4px;overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.hide{display:none!important}
+.toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:#334155;padding:10px 16px;border-radius:10px;z-index:9;font-size:14px}
+.bola-ed{display:flex;gap:6px;margin-bottom:6px}
+.bola-ed span{min-width:22px;padding-top:9px;color:var(--muted)}
+details summary{cursor:pointer;color:var(--muted);font-size:14px;padding:4px 0}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>🏓 Entreno Robot</h1><small id="hdrSub">Sin sesión activa</small></div>
+  <small id="hdrMic"></small>
+</header>
+
+<main>
+  <!-- ===================== ENTRENAR ===================== -->
+  <section id="v-entrenar">
+    <div id="sinSesion" class="card">
+      <h2>Nueva sesión</h2>
+      <p class="muted">Inicia una sesión, escoge la rutina que configuraste en el robot y activa el micrófono. Luego di <b>«inicio»</b> y por cada bola <b>«dentro»</b>, <b>«fuera»</b>, <b>«red»</b> o <b>«fallo»</b> (si el robot no tiró). Con <b>«fin»</b> cierras la seguidilla.</p>
+      <button class="btn pri big" id="btnNuevaSesion">Iniciar sesión</button>
+    </div>
+
+    <div id="conSesion" class="hide">
+      <div class="card">
+        <label for="selRutina">Rutina (la misma configurada en el robot)</label>
+        <select id="selRutina"></select>
+        <div id="rutinaInfo"></div>
+      </div>
+
+      <div class="card">
+        <button class="mic" id="btnMic">🎤 Activar micrófono</button>
+        <div class="estado" id="estado">—</div>
+        <div class="cont">
+          <div class="c-ok"><b id="cD">0</b><span>dentro</span></div>
+          <div class="c-out"><b id="cF">0</b><span>fuera</span></div>
+          <div class="c-net"><b id="cR">0</b><span>red</span></div>
+          <div class="c-fail"><b id="cX">0</b><span>fallo robot</span></div>
+        </div>
+        <div class="kpis">
+          <div><b id="kTot">0</b><span>golpeadas</span></div>
+          <div><b id="kPct">–</b><span>% dentro</span></div>
+          <div><b id="kRit">–</b><span>bolas/min</span></div>
+          <div><b id="kTiempo">0:00</b><span>tiempo</span></div>
+        </div>
+        <div class="oido" id="oido"></div>
+        <details>
+          <summary>Botones manuales (respaldo / prueba)</summary>
+          <div class="manual">
+            <button class="m-ini" data-cmd="inicio">Inicio</button>
+            <button class="m-fail" data-cmd="fallo">Fallo</button>
+            <button class="m-fin" data-cmd="fin">Fin</button>
+            <button class="m-ok" data-cmd="dentro">Dentro</button>
+            <button class="m-out" data-cmd="fuera">Fuera</button>
+            <button class="m-net" data-cmd="red">Red</button>
+          </div>
+        </details>
+      </div>
+
+      <div class="card">
+        <h2>Seguidillas de esta sesión</h2>
+        <div id="listaSeg"><p class="muted">Todavía no hay seguidillas.</p></div>
+      </div>
+
+      <div class="row">
+        <button class="btn pri grow" id="btnTerminar">Terminar y guardar sesión</button>
+        <button class="btn dan" id="btnDescartar">Descartar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== RUTINAS ===================== -->
+  <section id="v-rutinas" class="hide">
+    <div class="card">
+      <div class="row"><h2 class="grow">Rutinas</h2><button class="btn pri sm" id="btnNuevaRutina">+ Nueva</button></div>
+      <div id="listaRutinas"></div>
+    </div>
+    <div class="card hide" id="formRutina">
+      <h2 id="formTitulo">Nueva rutina</h2>
+      <label>Nombre</label>
+      <input id="fNombre" placeholder="Ej. Corte derecha corto / largo">
+      <div class="row">
+        <div class="grow"><label>Golpe</label>
+          <select id="fGolpe"><option>Derecha</option><option>Revés</option><option>Derecha y revés</option></select></div>
+        <div class="grow"><label>Desplazamiento</label>
+          <select id="fDesp"><option>Sin desplazamiento</option><option>Con desplazamiento</option></select></div>
+      </div>
+      <label>Frecuencia del robot (bolas/min, 30–90)</label>
+      <input id="fFrec" type="number" min="30" max="90" step="1" value="40">
+      <label>Secuencia de bolas (en el orden en que las tira el robot)</label>
+      <div id="fBolas"></div>
+      <button class="btn sm" id="btnAddBola">+ Agregar bola</button>
+      <label>Notas</label>
+      <textarea id="fNotas" rows="2" placeholder="Opcional: efecto, velocidad, etc."></textarea>
+      <div class="row" style="margin-top:12px">
+        <button class="btn pri grow" id="btnGuardarRutina">Guardar</button>
+        <button class="btn" id="btnCancelarRutina">Cancelar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== HISTORIAL ===================== -->
+  <section id="v-historial" class="hide">
+    <div class="card">
+      <h2>Progreso por rutina</h2>
+      <select id="selProgreso"></select>
+      <div id="progreso" style="margin-top:10px"></div>
+    </div>
+    <div class="card">
+      <h2>Sesiones guardadas</h2>
+      <div id="listaSesiones"></div>
+    </div>
+    <div class="card hide" id="detalleSesion"></div>
+  </section>
+
+  <!-- ===================== AJUSTES ===================== -->
+  <section id="v-ajustes" class="hide">
+    <div class="card">
+      <h2>Voz</h2>
+      <label>Idioma de reconocimiento</label>
+      <select id="aLang">
+        <option value="es-CR">Español (Costa Rica)</option>
+        <option value="es-MX">Español (México)</option>
+        <option value="es-ES">Español (España)</option>
+        <option value="es-US">Español (EE. UU.)</option>
+      </select>
+      <label><input type="checkbox" id="aParciales" style="width:auto"> Respuesta rápida (usa resultados parciales; más rápido, quizá algo menos preciso)</label>
+      <label><input type="checkbox" id="aPitidos" style="width:auto"> Pitido de confirmación por cada bola</label>
+      <label><input type="checkbox" id="aHablar" style="width:auto"> Decir «empezamos» y el resumen hablado al terminar</label>
+      <p class="muted">Palabras: <b>inicio</b> · <b>dentro</b> · <b>fuera</b> · <b>red</b> · <b>fallo</b> · <b>fin</b>.<br>
+      Pitidos: dentro = agudo corto · fuera = grave · red = doble · fallo = clic.</p>
+      <button class="btn sm" id="btnProbarVoz">Probar resumen hablado</button>
+    </div>
+    <div class="card">
+      <h2>Datos</h2>
+      <label>Robot</label>
+      <input id="aRobot">
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="btnExportJSON">Exportar respaldo (JSON)</button>
+        <label class="btn" style="margin:0;color:var(--txt)">Importar respaldo<input type="file" id="inImport" accept=".json,application/json" class="hide"></label>
+      </div>
+      <p class="muted">Los datos quedan guardados en este celular (navegador). Exporta un respaldo de vez en cuando.</p>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button data-v="entrenar" class="on">Entrenar</button>
+  <button data-v="rutinas">Rutinas</button>
+  <button data-v="historial">Historial</button>
+  <button data-v="ajustes">Ajustes</button>
+</nav>
+
+<script>
+"use strict";
+/* ============================================================
+   Almacenamiento
+   ============================================================ */
+const LS = {rutinas:'tme_rutinas', sesiones:'tme_sesiones', activa:'tme_activa', ajustes:'tme_ajustes'};
+function load(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
+function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){ toast('No se pudo guardar: ' + e.message); } }
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+let rutinas  = load(LS.rutinas, null);
+if(!rutinas){
+  rutinas = [{id: uid(), nombre:'Corte derecha corto / largo', golpe:'Derecha', desplazamiento:'Sin desplazamiento',
+              frecuencia:40, bolas:['Corte a la derecha, corta (apenas sale de la mesa)', 'Corte a la derecha, larga'], notas:''}];
+  save(LS.rutinas, rutinas);
+}
+let sesiones = load(LS.sesiones, []);
+let activa   = load(LS.activa, null);   // {id, inicio, seguidillas:[], actual:null|seguidilla}
+let ajustes  = Object.assign({lang:'es-CR', parciales:true, pitidos:true, hablar:true, robot:'PongBot Nova S Pro', rutinaSel:null},
+                             load(LS.ajustes, {}));
+const guardarActiva = () => save(LS.activa, activa);
+
+/* ============================================================
+   Utilidades
+   ============================================================ */
+const $  = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct = (a, b) => b ? Math.round(a * 100 / b) : null;
+const fmtPct = p => p === null ? '–' : p + ' %';
+function mmss(ms){ if(!ms || ms < 0) ms = 0; const s = Math.round(ms/1000); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); }
+function hora(t){ return new Date(t).toLocaleTimeString('es-CR', {hour:'2-digit', minute:'2-digit', hourCycle:'h23'}); }
+function fecha(t){ return new Date(t).toLocaleDateString('es-CR', {weekday:'short', day:'2-digit', month:'short', year:'numeric'}); }
+function fechaISO(t){ const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+let toastTimer;
+function toast(msg){ let el = $('.toast'); if(!el){ el = document.createElement('div'); el.className = 'toast'; document.body.appendChild(el); }
+  el.textContent = msg; el.classList.remove('hide'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.add('hide'), 2500); }
+
+/* ============================================================
+   Estadísticas
+   ============================================================ */
+// evento: {t: timestamp, r: 'd'|'f'|'r'|'x', p: posición en la secuencia (0..n-1)}
+function stats(seg){
+  const ev = seg.eventos || [];
+  const n = Math.max(1, seg.rutina.bolas.length);
+  const s = {d:0, f:0, r:0, x:0};
+  ev.forEach(e => s[e.r]++);
+  const golpes = ev.filter(e => e.r !== 'x');
+  const tot = golpes.length;
+  // ritmo del robot: todas las bolas (incluye fallos) entre la primera y la última
+  let ritmo = null;
+  if(ev.length >= 3){ const dt = ev[ev.length-1].t - ev[0].t; if(dt >= 5000) ritmo = Math.round((ev.length - 1) * 60000 / dt); }
+  const fin = seg.fin || (ev.length ? ev[ev.length-1].t : seg.inicio);
+  const dur = fin - seg.inicio;
+  // por bola de la secuencia
+  const porBola = [];
+  for(let i = 0; i < n; i++){
+    const g = golpes.filter(e => e.p === i);
+    const c = {d:0, f:0, r:0}; g.forEach(e => c[e.r]++);
+    porBola.push({desc: seg.rutina.bolas[i] || ('Bola ' + (i+1)), tot: g.length, d:c.d, f:c.f, r:c.r, x: ev.filter(e => e.p === i && e.r === 'x').length, pct: pct(c.d, g.length)});
+  }
+  // por tercios (cansancio / adaptación)
+  const tercios = [];
+  if(tot >= 9){
+    for(let k = 0; k < 3; k++){
+      const a = Math.floor(k * tot / 3), b = Math.floor((k+1) * tot / 3);
+      const parte = golpes.slice(a, b);
+      tercios.push(pct(parte.filter(e => e.r === 'd').length, parte.length));
+    }
+  }
+  // mejor racha de "dentro" seguidas (los fallos del robot no cortan la racha)
+  let racha = 0, mejor = 0;
+  golpes.forEach(e => { if(e.r === 'd'){ racha++; if(racha > mejor) mejor = racha; } else racha = 0; });
+  return {tot, d:s.d, f:s.f, r:s.r, x:s.x, pct: pct(s.d, tot), ritmo, dur, porBola, tercios, racha: mejor};
+}
+function sumar(segs){
+  const a = {tot:0, d:0, f:0, r:0, x:0, dur:0, eventos:0, ritmoPond:0};
+  segs.forEach(sg => { const s = stats(sg); a.tot += s.tot; a.d += s.d; a.f += s.f; a.r += s.r; a.x += s.x; a.dur += s.dur;
+    if(s.ritmo){ a.ritmoPond += s.ritmo * sg.eventos.length; a.eventos += sg.eventos.length; } });
+  a.pct = pct(a.d, a.tot); a.ritmo = a.eventos ? Math.round(a.ritmoPond / a.eventos) : null;
+  return a;
+}
+
+/* ============================================================
+   Audio: pitidos y voz
+   ============================================================ */
+let actx = null;
+function audioInit(){ try{ if(!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if(actx.state === 'suspended') actx.resume(); }catch(e){} }
+function tono(freq, dur, cuando = 0, vol = 0.25){
+  if(!actx) return;
+  const t0 = actx.currentTime + cuando;
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = 'sine'; o.frequency.value = freq;
+  g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g).connect(actx.destination); o.start(t0); o.stop(t0 + dur + 0.02);
+}
+const PITIDOS = {
+  d: () => tono(1046, 0.07),
+  f: () => tono(300, 0.16),
+  r: () => { tono(620, 0.05); tono(620, 0.05, 0.09); },
+  x: () => tono(180, 0.04, 0, 0.18),
+  inicio: () => { tono(660, 0.08); tono(990, 0.12, 0.1); },
+  fin: () => { tono(990, 0.08); tono(660, 0.14, 0.1); }
+};
+function pitido(k){ if(ajustes.pitidos || k === 'inicio' || k === 'fin') (PITIDOS[k] || (()=>{}))(); }
+
+let hablando = false;
+function hablar(texto){
+  if(!ajustes.hablar || !('speechSynthesis' in window)) return;
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(texto);
+    u.lang = ajustes.lang; u.rate = 1.05;
+    const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith('es'));
+    if(v) u.voice = v;
+    u.onstart = () => hablando = true;
+    u.onend = u.onerror = () => setTimeout(() => hablando = false, 300);
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function textoResumen(seg){
+  const s = stats(seg);
+  if(!s.tot) return 'Seguidilla terminada sin bolas registradas.';
+  let t = `Seguidilla terminada. ${s.tot} bolas. ${s.d} dentro, ${s.f} fuera, ${s.r} en la red. ${s.pct} por ciento dentro.`;
+  if(s.ritmo) t += ` Ritmo ${s.ritmo} por minuto.`;
+  if(s.porBola.length > 1) t += ' ' + s.porBola.map((b, i) => `Bola ${i+1}: ${b.pct ?? 0} por ciento.`).join(' ');
+  return t;
+}
+
+/* ============================================================
+   Comandos (voz o botones)
+   ============================================================ */
+const CMD_A_R = {dentro:'d', fuera:'f', red:'r', fallo:'x'};
+function rutinaActual(){ return rutinas.find(r => r.id === $('#selRutina').value) || rutinas[0]; }
+
+function comando(c, origen = 'voz'){
+  if(!activa) return;
+  if(origen === 'voz' && hablando) return;   // no escuchar al propio resumen hablado
+  const seg = activa.actual;
+  if(c === 'inicio'){
+    if(seg) return;                             // ya hay una seguidilla en curso
+    const r = rutinaActual();
+    if(!r){ toast('Crea una rutina primero'); return; }
+    if(!r.bolas.length){ toast('La rutina no tiene bolas definidas'); return; }
+    activa.actual = {id: uid(), rutinaId: r.id, rutina: JSON.parse(JSON.stringify(r)), inicio: Date.now(), fin: null, eventos: []};
+    guardarActiva(); pitido('inicio'); hablar('Empezamos'); render(); return;
+  }
+  if(!seg) return;                              // resultados fuera de una seguidilla se ignoran
+  if(c === 'fin'){
+    seg.fin = Date.now();
+    activa.seguidillas.push(seg); activa.actual = null;
+    guardarActiva(); pitido('fin'); hablar(textoResumen(seg)); render(); return;
+  }
+  const r = CMD_A_R[c]; if(!r) return;
+  const n = seg.rutina.bolas.length;
+  seg.eventos.push({t: Date.now(), r, p: seg.eventos.length % n});
+  guardarActiva(); pitido(r); renderEnVivo();
+}
+
+/* ============================================================
+   Reconocimiento de voz (Web Speech API)
+   ============================================================ */
+const SINONIMOS = {
+  inicio: ['inicio','inicia','iniciar','inicie','inicios'],
+  dentro: ['dentro','adentro','entro'],
+  fuera:  ['fuera','afuera','fueras','juera'],
+  red:    ['red','redes','ret','reh'],
+  fallo:  ['fallo','fallos','fayo','falla','fallas'],
+  fin:    ['fin','fines','final']
+};
+const MAPA = {}; Object.entries(SINONIMOS).forEach(([k, arr]) => arr.forEach(w => MAPA[w] = k));
+function norm(t){ return t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+function claves(texto){ return norm(texto).split(/[^a-zñ]+/).filter(Boolean).map(w => MAPA[w]).filter(Boolean); }
+
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, escuchando = false, procesadas = {}, wakeLock = null;
+
+function crearRec(){
+  rec = new SR();
+  rec.lang = ajustes.lang; rec.continuous = true; rec.interimResults = !!ajustes.parciales; rec.maxAlternatives = 1;
+  rec.onresult = e => {
+    for(let i = e.resultIndex; i < e.results.length; i++){
+      let txt = e.results[i][0].transcript;
+      // Android a veces repite el texto anterior acumulado en el resultado siguiente
+      if(i > 0){ const prev = norm(e.results[i-1][0].transcript).trim(); const cur = norm(txt).trim();
+        if(prev && cur.startsWith(prev)) txt = cur.slice(prev.length); }
+      const ks = claves(txt);
+      const ya = procesadas[i] || 0;
+      if(ks.length > ya){ for(let k = ya; k < ks.length; k++) comando(ks[k], 'voz'); procesadas[i] = ks.length; }
+      $('#oido').textContent = '👂 ' + e.results[i][0].transcript.trim();
+    }
+  };
+  rec.onerror = e => {
+    if(e.error === 'not-allowed' || e.error === 'service-not-allowed'){ escuchando = false; toast('Permiso de micrófono denegado'); renderMic(); }
+    else if(e.error !== 'no-speech' && e.error !== 'aborted') $('#oido').textContent = '⚠️ ' + e.error;
+  };
+  rec.onend = () => { procesadas = {}; if(escuchando){ setTimeout(() => { try{ rec.start(); }catch(err){} }, 120); } else renderMic(); };
+}
+async function pedirWakeLock(){ try{ if('wakeLock' in navigator && escuchando) wakeLock = await navigator.wakeLock.request('screen'); }catch(e){} }
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') pedirWakeLock(); });
+
+function toggleMic(){
+  audioInit();
+  if(!SR){ toast('Este navegador no soporta reconocimiento de voz. Usa Chrome.'); return; }
+  if(escuchando){
+    escuchando = false; try{ rec.stop(); }catch(e){}
+    if(wakeLock){ wakeLock.release().catch(()=>{}); wakeLock = null; }
+  }else{
+    crearRec(); escuchando = true; procesadas = {};
+    try{ rec.start(); }catch(e){}
+    pedirWakeLock();
+  }
+  renderMic();
+}
+function renderMic(){
+  const b = $('#btnMic');
+  b.classList.toggle('on', escuchando);
+  b.textContent = escuchando ? '🎤 Escuchando… (tocar para apagar)' : '🎤 Activar micrófono';
+  $('#hdrMic').textContent = escuchando ? '● micrófono' : '';
+}
+
+/* ============================================================
+   Render: Entrenar
+   ============================================================ */
+function render(){
+  $('#sinSesion').classList.toggle('hide', !!activa);
+  $('#conSesion').classList.toggle('hide', !activa);
+  $('#hdrSub').textContent = activa ? 'Sesión desde ' + hora(activa.inicio) : 'Sin sesión activa';
+  if(!activa) return;
+  // rutina
+  const sel = $('#selRutina'); const prevSel = sel.value || ajustes.rutinaSel;
+  sel.innerHTML = rutinas.map(r => `<option value="${r.id}">${esc(r.nombre)}</option>`).join('');
+  if(activa.actual) sel.value = activa.actual.rutinaId;
+  else if(prevSel && rutinas.some(r => r.id === prevSel)) sel.value = prevSel;
+  sel.disabled = !!activa.actual;
+  renderEnVivo();
+  renderListaSeg();
+}
+function infoRutina(r, nextIdx){
+  if(!r) return '';
+  return `<div class="chips"><span class="chip">${esc(r.golpe)}</span><span class="chip">${esc(r.desplazamiento)}</span><span class="chip">${r.frecuencia || '–'} bolas/min</span></div>
+    <ol class="bolas">${r.bolas.map((b, i) => `<li class="${i === nextIdx ? 'next' : ''}">${esc(b)}</li>`).join('')}</ol>`;
+}
+function renderEnVivo(){
+  if(!activa) return;
+  const seg = activa.actual;
+  const r = seg ? seg.rutina : rutinaActual();
+  const n = r ? r.bolas.length : 1;
+  const nextIdx = seg ? seg.eventos.length % n : -1;
+  $('#rutinaInfo').innerHTML = infoRutina(r, nextIdx);
+  if(seg){
+    const s = stats(seg);
+    $('#estado').innerHTML = `En curso · próxima: Bola ${nextIdx + 1}<small>${esc(r.bolas[nextIdx] || '')}</small>`;
+    $('#cD').textContent = s.d; $('#cF').textContent = s.f; $('#cR').textContent = s.r; $('#cX').textContent = s.x;
+    $('#kTot').textContent = s.tot; $('#kPct').textContent = fmtPct(s.pct); $('#kRit').textContent = s.ritmo ?? '–';
+  }else{
+    $('#estado').innerHTML = `Listo<small>Di «inicio» para empezar la seguidilla</small>`;
+    ['#cD','#cF','#cR','#cX','#kTot'].forEach(id => $(id).textContent = '0');
+    $('#kPct').textContent = '–'; $('#kRit').textContent = '–'; $('#kTiempo').textContent = '0:00';
+  }
+}
+setInterval(() => { if(activa && activa.actual) $('#kTiempo').textContent = mmss(Date.now() - activa.actual.inicio); }, 500);
+
+function barra(s){
+  if(!s.tot) return '';
+  const w = v => (v * 100 / s.tot).toFixed(1) + '%';
+  return `<div class="bar"><i style="width:${w(s.d)};background:var(--ok)"></i><i style="width:${w(s.f)};background:var(--out)"></i><i style="width:${w(s.r)};background:var(--net)"></i></div>`;
+}
+function htmlSeg(seg, idx, conBorrar){
+  const s = stats(seg);
+  let h = `<div class="seg"><div class="row"><b class="grow">${idx}. ${esc(seg.rutina.nombre)}</b>${conBorrar ? `<button class="btn sm dan" data-borrar="${seg.id}">Borrar</button>` : ''}</div>
+    <div class="muted">${esc(seg.rutina.golpe)} · ${esc(seg.rutina.desplazamiento)} · robot ${seg.rutina.frecuencia || '–'}/min · ${hora(seg.inicio)} · ${mmss(s.dur)}</div>
+    <div style="margin:6px 0"><b>${s.tot}</b> bolas · <span style="color:var(--ok)">${s.d} dentro</span> · <span style="color:var(--out)">${s.f} fuera</span> · <span style="color:var(--net)">${s.r} red</span> · ${s.x} fallos robot · <b>${fmtPct(s.pct)}</b></div>
+    ${barra(s)}
+    <div class="muted" style="margin-top:6px">Ritmo ${s.ritmo ?? '–'} bolas/min · mejor racha ${s.racha}${s.tercios.length ? ' · por tercios ' + s.tercios.map(fmtPct).join(' → ') : ''}</div>`;
+  if(s.porBola.length > 1){
+    h += `<table style="margin-top:6px"><tr><th>Bola</th><th class="n">Golp.</th><th class="n">Dentro</th><th class="n">Fuera</th><th class="n">Red</th><th class="n">%</th></tr>` +
+      s.porBola.map((b, i) => `<tr><td>${i+1}. ${esc(b.desc)}</td><td class="n">${b.tot}</td><td class="n">${b.d}</td><td class="n">${b.f}</td><td class="n">${b.r}</td><td class="n"><b>${fmtPct(b.pct)}</b></td></tr>`).join('') + `</table>`;
+  }
+  return h + '</div>';
+}
+function renderListaSeg(){
+  const el = $('#listaSeg');
+  if(!activa.seguidillas.length){ el.innerHTML = '<p class="muted">Todavía no hay seguidillas.</p>'; return; }
+  el.innerHTML = activa.seguidillas.map((sg, i) => htmlSeg(sg, i + 1, true)).join('');
+}
+
+/* ============================================================
+   Sesión
+   ============================================================ */
+function nuevaSesion(){ activa = {id: uid(), inicio: Date.now(), seguidillas: [], actual: null}; guardarActiva(); render(); }
+function terminarSesion(){
+  if(activa.actual){ if(!confirm('Hay una seguidilla en curso. ¿Cerrarla y guardar?')) return; comando('fin', 'boton'); }
+  if(!activa.seguidillas.length){ if(confirm('La sesión no tiene seguidillas. ¿Descartarla?')){ activa = null; save(LS.activa, null); render(); } return; }
+  activa.fin = Date.now(); delete activa.actual;
+  sesiones.unshift(activa); save(LS.sesiones, sesiones);
+  const id = activa.id; activa = null; save(LS.activa, null);
+  if(escuchando) toggleMic();
+  render(); toast('Sesión guardada'); mostrarVista('historial'); verSesion(id);
+}
+function descartarSesion(){
+  if(!confirm('¿Descartar toda la sesión actual? No se guardará.')) return;
+  activa = null; save(LS.activa, null); if(escuchando) toggleMic(); render();
+}
+
+/* ============================================================
+   Rutinas
+   ============================================================ */
+let editando = null;
+function renderRutinas(){
+  $('#listaRutinas').innerHTML = rutinas.length ? rutinas.map(r => `<div class="seg"><div class="row"><b class="grow">${esc(r.nombre)}</b>
+      <button class="btn sm" data-edr="${r.id}">Editar</button><button class="btn sm" data-dupr="${r.id}">Duplicar</button><button class="btn sm dan" data-delr="${r.id}">✕</button></div>
+      ${infoRutina(r, -1)}${r.notas ? `<div class="muted">${esc(r.notas)}</div>` : ''}</div>`).join('')
+    : '<p class="muted">No hay rutinas.</p>';
+}
+function bolaInput(v, i){ return `<div class="bola-ed"><span>${i+1}.</span><input value="${esc(v)}" placeholder="Ej. Topspin al revés, largo"><button class="btn sm" data-quitab>✕</button></div>`; }
+function abrirForm(r){
+  editando = r ? r.id : null;
+  $('#formTitulo').textContent = r ? 'Editar rutina' : 'Nueva rutina';
+  $('#fNombre').value = r ? r.nombre : '';
+  $('#fGolpe').value = r ? r.golpe : 'Derecha';
+  $('#fDesp').value = r ? r.desplazamiento : 'Sin desplazamiento';
+  $('#fFrec').value = r ? r.frecuencia : 40;
+  $('#fNotas').value = r ? (r.notas || '') : '';
+  $('#fBolas').innerHTML = (r ? r.bolas : ['']).map(bolaInput).join('');
+  $('#formRutina').classList.remove('hide'); $('#formRutina').scrollIntoView({behavior:'smooth'});
+}
+function renumerarBolas(){ $$('#fBolas .bola-ed span').forEach((s, i) => s.textContent = (i+1) + '.'); }
+function guardarRutina(){
+  const bolas = $$('#fBolas input').map(i => i.value.trim()).filter(Boolean);
+  const nombre = $('#fNombre').value.trim();
+  if(!nombre){ toast('Ponle un nombre'); return; }
+  if(!bolas.length){ toast('Agrega al menos una bola'); return; }
+  const data = {nombre, golpe: $('#fGolpe').value, desplazamiento: $('#fDesp').value,
+                frecuencia: parseInt($('#fFrec').value) || null, bolas, notas: $('#fNotas').value.trim()};
+  if(editando){ Object.assign(rutinas.find(r => r.id === editando), data); }
+  else rutinas.push(Object.assign({id: uid()}, data));
+  save(LS.rutinas, rutinas); $('#formRutina').classList.add('hide'); renderRutinas(); render(); toast('Rutina guardada');
+}
+
+/* ============================================================
+   Historial y progreso
+   ============================================================ */
+function renderSesiones(){
+  const el = $('#listaSesiones');
+  if(!sesiones.length){ el.innerHTML = '<p class="muted">Aún no hay sesiones guardadas.</p>'; }
+  else el.innerHTML = `<table><tr><th>Fecha</th><th class="n">Seg.</th><th class="n">Bolas</th><th class="n">%</th><th></th></tr>` +
+    sesiones.map(s => { const a = sumar(s.seguidillas);
+      return `<tr><td>${fecha(s.inicio)}<br><span class="muted">${hora(s.inicio)}</span></td><td class="n">${s.seguidillas.length}</td><td class="n">${a.tot}</td><td class="n"><b>${fmtPct(a.pct)}</b></td><td class="n"><button class="btn sm" data-ver="${s.id}">Ver</button></td></tr>`; }).join('') + '</table>';
+  // selector de progreso
+  const nombres = [...new Set(sesiones.flatMap(s => s.seguidillas.map(g => g.rutina.nombre)))];
+  const sel = $('#selProgreso'); const prev = sel.value;
+  sel.innerHTML = nombres.length ? nombres.map(n => `<option>${esc(n)}</option>`).join('') : '<option value="">(sin datos)</option>';
+  if(nombres.includes(prev)) sel.value = prev;
+  renderProgreso();
+}
+function renderProgreso(){
+  const nombre = $('#selProgreso').value; const el = $('#progreso');
+  if(!nombre){ el.innerHTML = '<p class="muted">Cuando guardes sesiones verás aquí la evolución de cada rutina.</p>'; return; }
+  const filas = [];
+  sesiones.slice().reverse().forEach(s => { const segs = s.seguidillas.filter(g => g.rutina.nombre === nombre);
+    if(segs.length){ const a = sumar(segs);
+      const n = Math.max(...segs.map(g => g.rutina.bolas.length));
+      const pb = []; for(let i = 0; i < n; i++){ let d = 0, t = 0; segs.forEach(g => { const b = stats(g).porBola[i]; if(b){ d += b.d; t += b.tot; } }); pb.push(pct(d, t)); }
+      filas.push({fecha: s.inicio, segs: segs.length, a, pb}); } });
+  const maxB = Math.max(...filas.map(f => f.pb.length));
+  el.innerHTML = `<table><tr><th>Fecha</th><th class="n">Seg.</th><th class="n">Bolas</th><th class="n">% dentro</th><th class="n">Ritmo</th>${maxB > 1 ? Array.from({length: maxB}, (_, i) => `<th class="n">B${i+1}</th>`).join('') : ''}</tr>` +
+    filas.map(f => `<tr><td>${new Date(f.fecha).toLocaleDateString('es-CR', {day:'2-digit', month:'short'})}</td><td class="n">${f.segs}</td><td class="n">${f.a.tot}</td><td class="n"><b>${fmtPct(f.a.pct)}</b></td><td class="n">${f.a.ritmo ?? '–'}</td>${maxB > 1 ? f.pb.map(p => `<td class="n">${fmtPct(p)}</td>`).join('') : ''}</tr>`).join('') + '</table>';
+}
+function verSesion(id){
+  const s = sesiones.find(x => x.id === id); if(!s) return;
+  const a = sumar(s.seguidillas);
+  const el = $('#detalleSesion');
+  el.innerHTML = `<div class="row"><h2 class="grow">${fecha(s.inicio)} · ${hora(s.inicio)}</h2><button class="btn sm" id="cerrarDet">✕</button></div>
+    <div><b>${s.seguidillas.length}</b> seguidillas · <b>${a.tot}</b> bolas · <span style="color:var(--ok)">${a.d} dentro</span> · <span style="color:var(--out)">${a.f} fuera</span> · <span style="color:var(--net)">${a.r} red</span> · ${a.x} fallos robot · <b>${fmtPct(a.pct)}</b></div>
+    ${barra(a)}
+    <h3>Resumen por rutina</h3>${tablaPorRutina(s)}
+    <h3>Seguidillas</h3>${s.seguidillas.map((g, i) => htmlSeg(g, i + 1, false)).join('')}
+    <div class="row" style="margin-top:10px"><button class="btn pri grow" data-md="${s.id}">Exportar .md (Obsidian)</button><button class="btn dan" data-delses="${s.id}">Borrar sesión</button></div>`;
+  el.classList.remove('hide'); el.scrollIntoView({behavior:'smooth'});
+}
+function porRutina(s){
+  const m = new Map(); s.seguidillas.forEach(g => { if(!m.has(g.rutina.nombre)) m.set(g.rutina.nombre, []); m.get(g.rutina.nombre).push(g); });
+  return [...m.entries()].map(([nombre, segs]) => ({nombre, segs, a: sumar(segs)}));
+}
+function tablaPorRutina(s){
+  return `<table><tr><th>Rutina</th><th class="n">Seg.</th><th class="n">Bolas</th><th class="n">D/F/R</th><th class="n">%</th><th class="n">Ritmo</th></tr>` +
+    porRutina(s).map(x => `<tr><td>${esc(x.nombre)}</td><td class="n">${x.segs.length}</td><td class="n">${x.a.tot}</td><td class="n">${x.a.d}/${x.a.f}/${x.a.r}</td><td class="n"><b>${fmtPct(x.a.pct)}</b></td><td class="n">${x.a.ritmo ?? '–'}</td></tr>`).join('') + '</table>';
+}
+
+/* ============================================================
+   Exportar
+   ============================================================ */
+function descargar(nombre, contenido, tipo){
+  const blob = new Blob([contenido], {type: tipo});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+const p0 = p => p === null ? '–' : p + ' %';
+function sesionMD(s){
+  const a = sumar(s.seguidillas);
+  const L = [];
+  L.push('---', `fecha: ${fechaISO(s.inicio)}`, `hora: ${hora(s.inicio)}`, 'tipo: entrenamiento-robot', `robot: ${ajustes.robot}`,
+         `seguidillas: ${s.seguidillas.length}`, `bolas: ${a.tot}`, `porcentaje_dentro: ${a.pct ?? 0}`,
+         `rutinas: [${porRutina(s).map(x => '"' + x.nombre.replace(/"/g, "'") + '"').join(', ')}]`, 'tags: [tenis-de-mesa, robot]', '---', '');
+  L.push(`# Entrenamiento con robot — ${fechaISO(s.inicio)} ${hora(s.inicio)}`, '');
+  L.push(`**Seguidillas:** ${s.seguidillas.length} · **Bolas golpeadas:** ${a.tot} · **Dentro:** ${a.d} (${p0(a.pct)}) · **Fuera:** ${a.f} · **Red:** ${a.r} · **Fallos del robot:** ${a.x} · **Tiempo activo:** ${mmss(a.dur)}`, '');
+  L.push('## Resumen por rutina', '', '| Rutina | Seguidillas | Bolas | Dentro | Fuera | Red | % dentro | Ritmo (bolas/min) |', '|---|---:|---:|---:|---:|---:|---:|---:|');
+  porRutina(s).forEach(x => L.push(`| ${x.nombre} | ${x.segs.length} | ${x.a.tot} | ${x.a.d} | ${x.a.f} | ${x.a.r} | ${p0(x.a.pct)} | ${x.a.ritmo ?? '–'} |`));
+  L.push('');
+  s.seguidillas.forEach((g, i) => {
+    const st = stats(g);
+    L.push(`## Seguidilla ${i+1} — ${g.rutina.nombre}`, '');
+    L.push(`- **Golpe:** ${g.rutina.golpe} · **Desplazamiento:** ${g.rutina.desplazamiento} · **Frecuencia robot:** ${g.rutina.frecuencia || '–'} bolas/min`);
+    L.push(`- **Hora:** ${hora(g.inicio)} · **Duración:** ${mmss(st.dur)} · **Ritmo medido:** ${st.ritmo ?? '–'} bolas/min`);
+    L.push(`- **Resultado:** ${st.tot} bolas · ${st.d} dentro · ${st.f} fuera · ${st.r} red · ${st.x} fallos del robot · **${p0(st.pct)} dentro**`);
+    L.push(`- **Mejor racha dentro:** ${st.racha}` + (st.tercios.length ? ` · **Por tercios:** ${st.tercios.map(p0).join(' → ')}` : ''));
+    L.push('', '| # | Bola | Golpeadas | Dentro | Fuera | Red | % dentro |', '|---:|---|---:|---:|---:|---:|---:|');
+    st.porBola.forEach((b, j) => L.push(`| ${j+1} | ${b.desc} | ${b.tot} | ${b.d} | ${b.f} | ${b.r} | ${p0(b.pct)} |`));
+    L.push('');
+  });
+  L.push('## Notas', '', '- ');
+  return L.join('\n');
+}
+
+/* ============================================================
+   Navegación y eventos
+   ============================================================ */
+function mostrarVista(v){
+  ['entrenar','rutinas','historial','ajustes'].forEach(x => $('#v-' + x).classList.toggle('hide', x !== v));
+  $$('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  if(v === 'rutinas') renderRutinas();
+  if(v === 'historial'){ renderSesiones(); $('#detalleSesion').classList.add('hide'); }
+  window.scrollTo(0, 0);
+}
+$$('nav button').forEach(b => b.onclick = () => mostrarVista(b.dataset.v));
+$('#btnNuevaSesion').onclick = () => { audioInit(); nuevaSesion(); };
+$('#btnMic').onclick = toggleMic;
+$('#btnTerminar').onclick = terminarSesion;
+$('#btnDescartar').onclick = descartarSesion;
+$('#selRutina').onchange = e => { ajustes.rutinaSel = e.target.value; save(LS.ajustes, ajustes); renderEnVivo(); };
+$$('.manual button').forEach(b => b.onclick = () => { audioInit(); comando(b.dataset.cmd, 'boton'); });
+
+$('#listaSeg').onclick = e => { const id = e.target.dataset.borrar; if(!id) return;
+  if(confirm('¿Borrar esta seguidilla?')){ activa.seguidillas = activa.seguidillas.filter(g => g.id !== id); guardarActiva(); render(); } };
+
+$('#btnNuevaRutina').onclick = () => abrirForm(null);
+$('#btnAddBola').onclick = () => { $('#fBolas').insertAdjacentHTML('beforeend', bolaInput('', $$('#fBolas .bola-ed').length)); };
+$('#fBolas').onclick = e => { if(e.target.hasAttribute('data-quitab')){ e.target.parentElement.remove(); renumerarBolas(); } };
+$('#btnGuardarRutina').onclick = guardarRutina;
+$('#btnCancelarRutina').onclick = () => $('#formRutina').classList.add('hide');
+$('#listaRutinas').onclick = e => { const d = e.target.dataset;
+  if(d.edr) abrirForm(rutinas.find(r => r.id === d.edr));
+  if(d.dupr){ const r = rutinas.find(x => x.id === d.dupr); rutinas.push(Object.assign(JSON.parse(JSON.stringify(r)), {id: uid(), nombre: r.nombre + ' (copia)'})); save(LS.rutinas, rutinas); renderRutinas(); render(); }
+  if(d.delr && confirm('¿Borrar esta rutina? (las sesiones guardadas no se afectan)')){ rutinas = rutinas.filter(r => r.id !== d.delr); save(LS.rutinas, rutinas); renderRutinas(); render(); } };
+
+$('#listaSesiones').onclick = e => { if(e.target.dataset.ver) verSesion(e.target.dataset.ver); };
+$('#selProgreso').onchange = renderProgreso;
+$('#detalleSesion').onclick = e => { const d = e.target.dataset;
+  if(e.target.id === 'cerrarDet') $('#detalleSesion').classList.add('hide');
+  if(d.md){ const s = sesiones.find(x => x.id === d.md); descargar(`Entreno robot ${fechaISO(s.inicio)} ${hora(s.inicio).replace(':', 'h')}.md`, sesionMD(s), 'text/markdown'); }
+  if(d.delses && confirm('¿Borrar esta sesión del historial?')){ sesiones = sesiones.filter(s => s.id !== d.delses); save(LS.sesiones, sesiones); $('#detalleSesion').classList.add('hide'); renderSesiones(); } };
+
+// Ajustes
+$('#aLang').value = ajustes.lang; $('#aParciales').checked = ajustes.parciales; $('#aPitidos').checked = ajustes.pitidos;
+$('#aHablar').checked = ajustes.hablar; $('#aRobot').value = ajustes.robot;
+function guardarAjustes(){
+  ajustes.lang = $('#aLang').value; ajustes.parciales = $('#aParciales').checked; ajustes.pitidos = $('#aPitidos').checked;
+  ajustes.hablar = $('#aHablar').checked; ajustes.robot = $('#aRobot').value.trim() || 'Robot';
+  save(LS.ajustes, ajustes);
+  if(escuchando){ toggleMic(); toggleMic(); }   // reinicia el micrófono con la nueva configuración
+}
+['#aLang','#aParciales','#aPitidos','#aHablar','#aRobot'].forEach(id => $(id).onchange = guardarAjustes);
+$('#btnProbarVoz').onclick = () => { audioInit(); pitido('fin');
+  hablar('Seguidilla terminada. 100 bolas. 80 dentro, 12 fuera, 8 en la red. 80 por ciento dentro. Ritmo 34 por minuto.'); };
+$('#btnExportJSON').onclick = () => descargar(`entreno-robot-respaldo-${fechaISO(Date.now())}.json`,
+  JSON.stringify({version: 1, exportado: new Date().toISOString(), rutinas, sesiones, ajustes}, null, 2), 'application/json');
+$('#inImport').onchange = e => { const f = e.target.files[0]; if(!f) return; const rd = new FileReader();
+  rd.onload = () => { try{ const d = JSON.parse(rd.result);
+      if(!Array.isArray(d.rutinas) || !Array.isArray(d.sesiones)) throw new Error('formato no válido');
+      if(!confirm(`Importar ${d.rutinas.length} rutinas y ${d.sesiones.length} sesiones? Se combinan con las actuales.`)) return;
+      d.rutinas.forEach(r => { if(!rutinas.some(x => x.id === r.id)) rutinas.push(r); });
+      d.sesiones.forEach(s => { if(!sesiones.some(x => x.id === s.id)) sesiones.push(s); });
+      sesiones.sort((a, b) => b.inicio - a.inicio); save(LS.rutinas, rutinas); save(LS.sesiones, sesiones); toast('Respaldo importado'); render();
+    }catch(err){ toast('No se pudo importar: ' + err.message); } };
+  rd.readAsText(f); e.target.value = ''; };
+
+if('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => {};
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+render();
+</script>
+</body>
+</html>
